@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .option:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+    .option.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .option-title {
+      display: block;
+      font-weight: 600;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+    .option-sub {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body data-theme="done">
+  <main class="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 83.3%;"></div>
+    </div>
+
+    <span class="step-badge">5 / 6</span>
+
+    <h1>Kaise bhejun ye treat?</h1>
+    <p>Apna mode select karo, baaki main sambhal lunga.</p>
+
+    <div class="options" id="deliveryOptions">
+      <button type="button" class="option" data-method="Offline milke">
+        <span class="option-title">Offline milke</span>
+        <span class="option-sub">kahi bahar milke ( jaha tum boldo)</span>
+      </button>
+
+      <button type="button" class="option" data-method="Online Suvidha bhi hai hampe">
+        <span class="option-title">Online Suvidha bhi hai hampe</span>
+        <span class="option-sub">seedhe ghar pe jayega (paisa tum de dena)</span>
+      </button>
+
+      <button type="button" class="option" data-method="online payment">
+        <span class="option-title">online payment</span>
+        <span class="option-sub">If you do not want to meet me ya apna add. reveal na karna ho :)</span>
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="submitBtn">to khatam kare ise??</button>
+
+    <div class="micro-quip" id="quip">bas ab parchi katwani bachi hai :)</div>
+  </main>
+
+  <script>
+    const options = document.querySelectorAll(".option");
+    let selectedMethod = localStorage.getItem("delivery_method") || "Offline milke";
+
+    function syncSelection() {
+      options.forEach((opt) => {
+        opt.classList.toggle("selected", opt.dataset.method === selectedMethod);
+      });
+    }
+    syncSelection();
+
+    options.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        selectedMethod = opt.dataset.method;
+        localStorage.setItem("delivery_method", selectedMethod);
+        syncSelection();
+      });
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      localStorage.setItem("delivery_method", selectedMethod);
+      localStorage.setItem("apology_submitted", "true");
+      window.location.href = "done.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treat check</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .arena {
+      position: relative;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-yes {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 26px;
+      z-index: 2;
+    }
+    .btn-no {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+      padding: 12px 22px;
+      z-index: 999;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: left 0.12s ease, top 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-no:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(253, 164, 175, 0.8);
+    }
+    .dodge-counter {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body data-theme="playful">
+  <main class="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 50%;"></div>
+    </div>
+
+    <span class="step-badge">3 / 6</span>
+
+    <h1>Chalo, ab ek zaroori sawaal</h1>
+    <p>
+      To can we be back to normal ? aur tumhe itna pareshan karne ke liye is late sorry ke badle ek treat claim karoge?
+    </p>
+
+    <div class="arena" id="arena">
+      <button type="button" class="btn btn-yes" id="yesBtn">deni hi padegi</button>
+      <button type="button" class="btn btn-no" id="noBtn">nahi</button>
+    </div>
+
+    <div class="dodge-counter" id="dodgeText"></div>
+    <div class="micro-quip" id="quip"></div>
+  </main>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const dodgeText = document.getElementById("dodgeText");
+
+    let dodges = Number(localStorage.getItem("reset_no_attempts") || 0);
+    let yesScale = 1;
+
+    const noLabels = [
+      "nahi",
+      "mat karo yrr",
+      "bhoot lag gaya to mat bolna meko",
+      "mana kara tha maine",
+      "are dusra wala button hi daba dete",
+      "are treat ka paisa meri taraf se hai",
+      "ab rone lagunga mai",
+      "(rone wali billi 28 baar)",
+      "ab to man jao",
+      "khair",
+      "are ...",
+      "na kare janab na kare",
+      "man jao mittar"
+    ];
+
+    const quips = [
+      "(no wale Button me bhoot aa jata hai to click mat karna)",
+      "deni hi padegi"
+    ];
+    document.getElementById("quip").textContent = quips.join(" • ");
+
+    function updateCounterUI() {
+      if (dodges > 0) {
+        dodgeText.textContent = `No-button dodges: ${dodges}`;
+      }
+    }
+    updateCounterUI();
+
+    function dodgeButton(e) {
+      if (e && e.cancelable) e.preventDefault();
+      dodges += 1;
+      localStorage.setItem("reset_no_attempts", String(dodges));
+
+      // Move button out of .card so backdrop-filter doesn't trap position: fixed
+      if (noBtn.parentElement !== document.body) {
+        document.body.appendChild(noBtn);
+      }
+
+      const pad = 16;
+      const bw = noBtn.offsetWidth || 90;
+      const bh = noBtn.offsetHeight || 44;
+      const maxX = Math.max(pad, window.innerWidth - bw - pad);
+      const maxY = Math.max(pad, window.innerHeight - bh - pad);
+
+      const nextX = pad + Math.random() * (maxX - pad);
+      const nextY = pad + Math.random() * (maxY - pad);
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+      noBtn.textContent = noLabels[dodges % noLabels.length];
+
+      yesScale = Math.min(1.35, yesScale + 0.04);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      updateCounterUI();
+    }
+
+    noBtn.addEventListener("mouseenter", dodgeButton);
+    noBtn.addEventListener("touchstart", dodgeButton, { passive: false });
+    noBtn.addEventListener("click", dodgeButton);
+
+    yesBtn.addEventListener("click", () => {
+      localStorage.setItem("treat_agreed", "yes");
+      window.location.href = "menu.html";
+    });
+  </script>
+</body>
+</html>

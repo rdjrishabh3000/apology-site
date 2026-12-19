@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick thing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="calm">
+  <main class="card" id="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 16.6%;"></div>
+    </div>
+
+    <span class="step-badge">1 / 6 • no pressure</span>
+
+    <div class="sticker-stage">
+      <div class="sticker-wrap" id="stickerBtn" title="Tap me" role="button" tabindex="0" aria-label="Interactive sticker">
+        <img
+          id="stickerImg"
+          src="./assets/wave-cat.png"
+          alt="Waving cat peace sticker"
+          class="sticker"
+          onerror="this.remove(); document.getElementById('stickerEmoji').hidden = false;"
+        />
+        <span id="stickerEmoji" class="sticker-emoji" hidden aria-hidden="true">🏳️</span>
+      </div>
+      <span class="sticker-pill" id="stickerMood">tap for shanti</span>
+    </div>
+
+    <h1>heyy... Wo ek chhoti si baat bolni thi</h1>
+    <p>
+      kuchh khass nahi bas ek chhota sa survey deke khatam karna hai bas
+    </p>
+
+    <a href="sorry.html" class="btn btn-primary">to shuru karein??</a>
+
+    <div class="micro-quip" id="quip"></div>
+  </main>
+
+  <script>
+    if (!sessionStorage.getItem("apology_run_active")) {
+      [
+        "reset_no_attempts",
+        "prank_clicks",
+        "treat_choice",
+        "delivery_method",
+        "treat_agreed",
+        "apology_submitted",
+        "sticker_taps"
+      ].forEach((key) => localStorage.removeItem(key));
+      sessionStorage.setItem("apology_run_active", "true");
+    }
+
+    const card = document.getElementById("card");
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.35;
+    let currentX = targetX;
+    let currentY = targetY;
+    let pointerActive = false;
+
+    window.addEventListener("pointermove", (e) => {
+      pointerActive = true;
+      targetX = e.clientX;
+      targetY = e.clientY;
+    }, { passive: true });
+
+    function animateGlow(t) {
+      if (!pointerActive) {
+        targetX = window.innerWidth * (0.5 + Math.cos(t * 0.0007) * 0.14);
+        targetY = window.innerHeight * (0.38 + Math.sin(t * 0.0009) * 0.1);
+      }
+      currentX += (targetX - currentX) * 0.09;
+      currentY += (targetY - currentY) * 0.09;
+
+      const cardRect = card.getBoundingClientRect();
+      document.documentElement.style.setProperty("--mx", `${currentX - cardRect.left}px`);
+      document.documentElement.style.setProperty("--my", `${currentY - cardRect.top}px`);
+
+      requestAnimationFrame(animateGlow);
+    }
+    requestAnimationFrame(animateGlow);
+
+    const stickerStates = [
+      { label: "tap for shanti", emoji: "🏳️" },
+      { label: "white flag raised", emoji: "✌️" },
+      { label: "still friends?", emoji: "👀" },
+      { label: "survey mode on", emoji: "🫡" }
+    ];
+
+    const footerQuip = "ye kya hai aage pata chal jaega, So don't worry";
+    let taps = Number(localStorage.getItem("sticker_taps") || 0);
+    const stickerBtn = document.getElementById("stickerBtn");
+    const stickerMood = document.getElementById("stickerMood");
+    const stickerEmoji = document.getElementById("stickerEmoji");
+    const quipEl = document.getElementById("quip");
+    quipEl.textContent = footerQuip;
+
+    function applyStickerState(index) {
+      const state = stickerStates[index % stickerStates.length];
+      stickerMood.textContent = state.label;
+      if (!stickerEmoji.hidden) {
+        stickerEmoji.textContent = state.emoji;
+      }
+    }
+    applyStickerState(taps);
+
+    function popSticker() {
+      taps += 1;
+      localStorage.setItem("sticker_taps", String(taps));
+      stickerBtn.classList.remove("pop");
+      void stickerBtn.offsetWidth;
+      stickerBtn.classList.add("pop");
+      applyStickerState(taps);
+    }
+
+    stickerBtn.addEventListener("click", popSticker);
+    stickerBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        popSticker();
+      }
+    });
+  </script>
+</body>
+</html>

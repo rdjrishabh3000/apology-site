@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All set</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .summary-box {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-label {
+      color: var(--text-muted);
+    }
+    .summary-value {
+      color: var(--text-main);
+      font-weight: 600;
+      text-align: right;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body data-theme="done">
+  <main class="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 100%;"></div>
+    </div>
+
+    <span class="step-badge">6 / 6</span>
+
+    <h1>Shanti samjhauta confirm ho gaya.</h1>
+    <p>Reply karne ka koi pressure nahi hai—bas apni parchi dekh lo.(mere pass response recorded hai)</p>
+
+    <div class="summary-box" id="summaryBox"></div>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="waLink" target="_blank" rel="noopener noreferrer">
+        Parchi WhatsApp karo
+      </a>
+      <button type="button" class="btn btn-ghost" id="copyBtn">Copy receipt</button>
+    </div>
+
+    <div class="status-note" id="statusNote">Entry pehle hi save ho chuki hai.</div>
+    <div class="micro-quip" id="quip">survey samapt, ab ham dono phir se dost hue</div>
+  </main>
+
+  <script>
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/moewnbyy";
+    const YOUR_WHATSAPP_NUMBER = "919250215437";
+
+    const treat = localStorage.getItem("treat_choice") || "Comfort snack";
+    const delivery = localStorage.getItem("delivery_method") || "Offline milke";
+    const dodges = localStorage.getItem("reset_no_attempts") || "0";
+    const pranks = localStorage.getItem("prank_clicks") || "0";
+
+    const summaryBox = document.getElementById("summaryBox");
+    summaryBox.innerHTML = `
+      <div class="summary-row"><span class="summary-label">Kya chahiye:</span><span class="summary-value">${escapeHtml(treat)}</span></div>
+      <div class="summary-row"><span class="summary-label">Kaise milega:</span><span class="summary-value">${escapeHtml(delivery)}</span></div>
+      <div class="summary-row"><span class="summary-label">"Nahi" dabane ki koshish:</span><span class="summary-value">${escapeHtml(dodges)}</span></div>
+      <div class="summary-row"><span class="summary-label">Aukaat ke bahar clicks:</span><span class="summary-value">${escapeHtml(pranks)}</span></div>
+    `;
+
+    const summaryText = [
+      "Shanti samjhauta confirm ho gaya.",
+      `Kya chahiye: ${treat}`,
+      `Kaise milega: ${delivery}`,
+      `"Nahi" dabane ki koshish: ${dodges}`,
+      `Aukaat ke bahar clicks: ${pranks}`
+    ].join("\n");
+
+    const waLink = document.getElementById("waLink");
+    const encoded = encodeURIComponent(summaryText);
+    waLink.href = YOUR_WHATSAPP_NUMBER.includes("X")
+      ? `https://wa.me/?text=${encoded}`
+      : `https://wa.me/${YOUR_WHATSAPP_NUMBER}?text=${encoded}`;
+
+    const statusNote = document.getElementById("statusNote");
+    const receiptKey = `formspree_sent_${treat}_${delivery}_${dodges}_${pranks}`;
+
+    async function sendReceiptToFormspree() {
+      if (localStorage.getItem(receiptKey) === "true") {
+        statusNote.textContent = "Entry pehle hi save ho chuki hai.";
+        return;
+      }
+
+      statusNote.textContent = "Receipt bheji ja rahi hai...";
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            treat,
+            delivery,
+            no_dodges: Number(dodges),
+            prank_clicks: Number(pranks),
+            submitted_at: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) throw new Error("Formspree request failed");
+        localStorage.setItem(receiptKey, "true");
+        statusNote.textContent = "Receipt email/Formspree pe bhej di gayi.";
+      } catch {
+        statusNote.textContent = "Auto-send nahi ho paya—screenshot ya WhatsApp use kar lo.";
+      }
+    }
+
+    sendReceiptToFormspree();
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryText);
+        statusNote.textContent = "Parchi copy ho gayi.";
+      } catch {
+        statusNote.textContent = "Copy nahi ho paya—screenshot le lo.";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

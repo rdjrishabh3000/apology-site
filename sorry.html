@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick apology</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="calm">
+  <main class="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 33.3%;"></div>
+    </div>
+
+    <span class="step-badge">2 / 6</span>
+
+    <div class="sticker-stage">
+      <div class="sticker-wrap" id="sorrySticker" role="button" tabindex="0" aria-label="Apology sticker">
+        <img
+          src="./assets/wave-cat.png"
+          alt="Peace cat sticker"
+          class="sticker"
+          onerror="this.remove(); document.getElementById('sorryEmoji').hidden = false;"
+        />
+        <span id="sorryEmoji" class="sticker-emoji" hidden aria-hidden="true"></span>
+      </div>
+      <span class="sticker-pill" id="sorryPill">dil se sorry</span>
+    </div>
+
+    <h1>Sorry yaar, thoda awkward ho gaya tha.</h1>
+    <p id="apologyBody">
+      So maine hamari situation ko thoda sa galat feel kar liya tha—it's not from your side tbh. Main hi bewakoofon ki tarah rush kar gaya tha us time, aur mujhe ab jaake realise hua ki sorry toh mujhe hi bolna chahiye tha.<br /><br />
+      Ab thoda slow hoon main cheezein realise karne mein, isliye itna time lag gaya. Aur I totally respect your boundaries, isliye yeh koi formal apology nahi hai—bas random jaake sorry bolna ajeeb lagta, toh late sahi, yeh ek chhoti si koshish hai cheezein normal karne ki.<br /><br />
+      Agar tumne itna padh hi liya hai toh emotional quota yahin khatam—aage tumhara asli survey hai.<br /><br />
+      sry once again (dukhi aatma wala emoji 28 baar)...
+    </p>
+
+    <a href="reset.html" class="btn btn-primary">Chalo, maaf kiya</a>
+
+    <div class="micro-quip" id="quip"></div>
+  </main>
+
+  <script>
+    const quips = [
+      "bas itna hi emotional quota tha.",
+      "ab asli survey shuru."
+    ];
+    const pills = ["dil se sorry", "no pressure", "respect"];
+    let idx = 0;
+
+    document.getElementById("quip").textContent =
+      quips[Math.floor(Math.random() * quips.length)];
+
+    const sticker = document.getElementById("sorrySticker");
+    const pill = document.getElementById("sorryPill");
+
+    function cycle() {
+      idx += 1;
+      sticker.classList.remove("pop");
+      void sticker.offsetWidth;
+      sticker.classList.add("pop");
+      pill.textContent = pills[idx % pills.length];
+    }
+    sticker.addEventListener("click", cycle);
+    sticker.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        cycle();
+      }
+    });
+  </script>
+</body>
+</html>

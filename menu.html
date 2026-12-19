@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pick your treat</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .choice {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .choice:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+    .choice.selected {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .choice.prank {
+      border-style: dashed;
+      opacity: 0.92;
+    }
+    .custom-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .custom-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Prank Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      max-width: 360px;
+      width: 100%;
+      background: #131722;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+    .modal-box p {
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body data-theme="chaos">
+  <main class="card">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" style="--progress: 66.6%;"></div>
+    </div>
+
+    <span class="step-badge">4 / 6 • zero strings</span>
+
+    <h1>Toh batao, kya chalega?</h1>
+    <p>Tumko jo chaiye dekh lo apna. Luxury options sirf shobha ke liye hain, waise.</p>
+
+    <div class="grid" id="menuGrid">
+      <button type="button" class="choice" data-item="Momos">🥟 Momos</button>
+      <button type="button" class="choice" data-item="Coffee">☕ Coffee</button>
+      <button type="button" class="choice" data-item="Samosa & Chai">🫖 Samosa &amp; Chai</button>
+      <button type="button" class="choice" data-item="Ice Cream">🍨 Ice Cream</button>
+      <button type="button" class="choice" data-item="Hot Chocolate">🍫 Hot Chocolate</button>
+      <button type="button" class="choice" data-item="Chaat / Golgappe">🥗 Chaat / Golgappe</button>
+      <button type="button" class="choice" data-item="Brownie & Shake">🧁 Brownie &amp; Shake</button>
+      <button type="button" class="choice" data-item="wo plushie jo tumko pasand aayi thi">🧸 wo plushie jo tumko pasand aayi thi</button>
+      <button type="button" class="choice prank" data-prank="iPhone 17 Pro Max">📱 iPhone 17 Pro Max</button>
+      <button type="button" class="choice prank" data-prank="Private Jet Ticket">✈️ Private Jet Ticket</button>
+      <button type="button" class="choice prank" data-prank="PS5">🎮 PS5</button>
+      <button type="button" class="choice prank" data-prank="Makeup Kit">💄 Makeup Kit</button>
+    </div>
+
+    <input
+      type="text"
+      class="custom-input"
+      id="customTreat"
+      placeholder="Kuch aur chahiye? (sasta sundar tikau)"
+    />
+
+    <button type="button" class="btn btn-primary" id="nextBtn">Chalo aage →</button>
+
+    <div class="micro-quip" id="quip"></div>
+  </main>
+
+  <div class="modal-backdrop" id="prankModal">
+    <div class="modal-box">
+      <p id="prankText"></p>
+      <button type="button" class="btn btn-ghost" id="closeModal">Fair, I'll pick a real treat</button>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById("menuGrid");
+    const customInput = document.getElementById("customTreat");
+    const modal = document.getElementById("prankModal");
+    const prankText = document.getElementById("prankText");
+
+    let selectedItem = localStorage.getItem("treat_choice") || "";
+    let prankClicks = Number(localStorage.getItem("prank_clicks") || 0);
+
+    const punchlines = [
+      "kyu pet ke laat pe gareeb mar rhi ho??",
+      "iski emi ke liye emi karni padegi :)",
+      "kangali me aata geela mat karo mittar"
+    ];
+
+    const bannedKeywords = [
+      "tv", "television", "iphone", "macbook", "laptop", "ps5", "playstation",
+      "xbox", "pc", "car", "bike", "scooty", "gold", "diamond", "ring",
+      "watch", "rolex", "airpods", "makeup", "bag", "gucci", "shoes", "jordan",
+      "fridge", "ac", "money", "cash", "lakh", "crore", "jet", "flight", "plane",
+      "trip", "dubai", "paris"
+    ];
+
+    function isOverBudget(text) {
+      const cleaned = text.toLowerCase();
+      return bannedKeywords.some((word) => new RegExp(`\\b${word}\\b`, "i").test(cleaned));
+    }
+
+    function triggerPrankModal() {
+      prankClicks += 1;
+      localStorage.setItem("prank_clicks", String(prankClicks));
+      prankText.textContent = punchlines[Math.floor(Math.random() * punchlines.length)];
+      modal.classList.add("open");
+    }
+
+    const quips = [
+      "budget strictly ECE student tier.",
+      "PS5 button is purely decorative."
+    ];
+    document.getElementById("quip").textContent =
+      quips[Math.floor(Math.random() * quips.length)];
+
+    grid.querySelectorAll(".choice").forEach((btn) => {
+      if (btn.dataset.item && btn.dataset.item === selectedItem) {
+        btn.classList.add("selected");
+      }
+
+      btn.addEventListener("click", () => {
+        if (btn.dataset.prank) {
+          triggerPrankModal();
+          return;
+        }
+        grid.querySelectorAll(".choice").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedItem = btn.dataset.item;
+        customInput.value = "";
+        localStorage.setItem("treat_choice", selectedItem);
+      });
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const customVal = customInput.value.trim();
+
+      if (customVal && isOverBudget(customVal)) {
+        customInput.value = "";
+        triggerPrankModal();
+        return;
+      }
+
+      const finalChoice = customVal || selectedItem || "Comfort snack";
+      localStorage.setItem("treat_choice", finalChoice);
+      window.location.href = "delivery.html";
+    });
+  </script>
+</body>
+</html>
